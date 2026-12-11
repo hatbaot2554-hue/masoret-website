@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { priceOrderItems, OrderValidationError } from '../../lib/orderPricing.mjs';
 import { getShippingFromSource } from '../../lib/shippingQuote.mjs';
 import { validateOrderShipping, ShippingValidationError } from '../../lib/orderShipping.mjs';
@@ -10,10 +10,10 @@ const DASHBOARD_ORDERS_API_SECRET = process.env.DASHBOARD_ORDERS_API_SECRET || '
 function generateOrderId(dbId) {
   if (dbId) {
     const numeric = String(dbId).replace(/\D/g, '')
-    // ✅ תיקון: לוקחים רק 5 ספרות אחרונות ומוודאים מינימום 5
-    return numeric.slice(-5).padStart(5, '0')
+    // ✅ מספר הזמנה ארוך: כל המזהה
+    return numeric;
   }
-  return String(Date.now()).slice(-5)
+  return String(Date.now());
 }
 
 export async function POST(request) {
@@ -188,3 +188,4 @@ export async function GET(request) {
     return NextResponse.json({ error: 'לא ניתן לבדוק הזמנה כרגע.' }, { status: 500 });
   }
 }
+
