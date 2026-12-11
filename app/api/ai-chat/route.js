@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { productHref } from '../../lib/productIdentity.mjs'
 import { checkoutGuard } from '../../lib/checkoutGuard.mjs'
 
@@ -209,9 +209,9 @@ async function getVerifiedOrder(orderNumber, email, token) {
 function generateOrderId(dbId) {
   if (dbId) {
     const numeric = String(dbId).replace(/\D/g, '')
-    return numeric.slice(-5).padStart(5, '0')
+    return numeric;
   }
-  return String(Date.now()).slice(-5)
+  return String(Date.now());
 }
 
 function conversationText(messages) {
@@ -851,3 +851,4 @@ export async function POST(request) {
     return NextResponse.json({ error: err.message || 'שגיאה בצ׳אט' }, { status: 500 })
   }
 }
+
