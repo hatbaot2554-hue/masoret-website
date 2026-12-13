@@ -25,15 +25,16 @@ function matchesProduct(product, query) {
   return fields.some((field) => String(field || '').toLowerCase().includes(q))
 }
 
-function buildPageHref(page, category, search, sort) {
+function buildPageHref(page, category, search, sort, tag) {
   let href = '/products?page=' + page
   if (category) href += '&category=' + encodeURIComponent(category)
   if (search) href += '&search=' + encodeURIComponent(search)
+  if (tag) href += '&tag=' + encodeURIComponent(tag)
   if (sort) href += '&sort=' + sort
   return href
 }
 
-function Pagination({ page, totalPages, category, search, sort }) {
+function Pagination({ page, totalPages, category, search, sort, tag }) {
   const { t } = useLanguage()
 
   if (totalPages <= 1) return null
@@ -71,7 +72,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
       </div>
       <div className="products-pagination-controls">
       {page > 1 ? (
-        <a href={buildPageHref(page - 1, category, search, sort)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>→ הקודם</a>
+        <a href={buildPageHref(page - 1, category, search, sort, tag)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>→ הקודם</a>
       ) : (
         <span style={{ ...btnBase, background: '#F8F4EE', color: '#CCC', borderColor: '#EDE6D9', cursor: 'default' }}>→ הקודם</span>
       )}
@@ -82,7 +83,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
         ) : (
           <a
             key={p}
-            href={buildPageHref(p, category, search, sort)}
+            href={buildPageHref(p, category, search, sort, tag)}
             style={{
               ...btnBase,
               background: p === page ? '#C9A84C' : '#fff',
@@ -97,7 +98,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
       )}
 
       {page < totalPages ? (
-        <a href={buildPageHref(page + 1, category, search, sort)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>הבא ←</a>
+        <a href={buildPageHref(page + 1, category, search, sort, tag)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>הבא ←</a>
       ) : (
         <span style={{ ...btnBase, background: '#F8F4EE', color: '#CCC', borderColor: '#EDE6D9', cursor: 'default' }}>הבא ←</span>
       )}
@@ -114,6 +115,7 @@ export default function ProductsBrowserClient({
   category,
   search,
   sort,
+  tag,
 }) {
   const { lang, t } = useLanguage()
   const [liveSearch, setLiveSearch] = useState('')
@@ -152,7 +154,7 @@ export default function ProductsBrowserClient({
               <ProductCard key={product.index} product={product} index={product.index} />
             ))}
           </div>
-          {!showingLive && <Pagination page={page} totalPages={totalPages} category={category} search={search} sort={sort} />}
+          {!showingLive && <Pagination page={page} totalPages={totalPages} category={category} search={search} sort={sort} tag={tag} />}
         </div>
       ) : (
         <div style={{ textAlign: 'center', padding: '80px', background: '#F8F4EE', color: '#6B5C3E' }}>
