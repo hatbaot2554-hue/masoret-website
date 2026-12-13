@@ -5,6 +5,7 @@ import { useWishlist } from './WishlistContext'
 import { useLanguage } from './LanguageRuntime'
 import { translateProductName } from '../lib/i18n'
 import { productHref } from '../lib/productIdentity.mjs'
+import { productTags, tagHref } from '../lib/productTags.mjs'
 
 function formatPrice(price) {
   const p = parseFloat(price || 0)
@@ -27,6 +28,7 @@ export default function ProductCard({ product, index }) {
   const wished = isInWishlist(index)
   const displayName = translateProductName(product, lang)
   const productUrl = productHref(product)
+  const tags = productTags(product)
   const requiresOptions = Boolean(
     (Array.isArray(product.variations) && product.variations.length > 0) ||
     (product.attribute_options &&
@@ -134,6 +136,17 @@ export default function ProductCard({ product, index }) {
           <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {displayName}
           </h3>
+
+          {/* תגיות שיוך — לחיצה מציגה את כל המוצרים עם התגית */}
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+            {tags.map(tag => (
+              <a key={tag} href={tagHref(tag)} onClick={e => e.stopPropagation()}
+                onPointerDown={e => e.stopPropagation()}
+                style={{ fontSize: '11px', color: '#8B6914', background: '#F8F4EE', border: '1px solid #EDE6D9', borderRadius: '999px', padding: '3px 9px', textDecoration: 'none', fontWeight: '600' }}>
+                {tag}
+              </a>
+            ))}
+          </div>
 
           <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {hasDiscount && (
