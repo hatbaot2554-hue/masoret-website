@@ -141,7 +141,7 @@ export async function GET(request) {
 
     if (!isEmail) {
       const response = await fetch(
-        `${DASHBOARD_URL}/api/orders?account=${encodeURIComponent(lookupValue)}`,
+        `${DASHBOARD_URL}/api/orders?order=${encodeURIComponent(orderNumber)}&contact=${encodeURIComponent(lookupValue)}`,
         {
           cache: 'no-store',
           headers: {
@@ -153,13 +153,7 @@ export async function GET(request) {
       if (!response.ok) {
         return NextResponse.json({ error: data.error || 'הזמנה לא נמצאה' }, { status: response.status })
       }
-      const normalizedOrder = String(orderNumber).replace(/\s/g, '')
-      const order = (data.orders || []).find((item) =>
-        String(item.our_order_id || '').replace(/\D/g, '') === String(orderNumber).replace(/\D/g, '') ||
-        String(item.external_order_id || '').replace(/\s/g, '') === normalizedOrder
-      )
-      if (!order) return NextResponse.json({ error: 'הזמנה לא נמצאה' }, { status: 404 })
-      return NextResponse.json({ order })
+      return NextResponse.json(data.order ? { order: data.order } : data)
     }
 
     const response = await fetch(
