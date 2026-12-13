@@ -16,7 +16,7 @@ export async function GET(request) {
     const response = await fetch(
       isEmail
         ? `${DASHBOARD_URL}/api/orders?order=${encodeURIComponent(orderNumber)}&email=${encodeURIComponent(contact.toLowerCase())}`
-        : `${DASHBOARD_URL}/api/orders?account=${encodeURIComponent(contact)}`,
+        : `${DASHBOARD_URL}/api/orders?order=${encodeURIComponent(orderNumber)}&contact=${encodeURIComponent(contact)}`,
       { cache: 'no-store', headers: { 'x-customer-token': request.headers.get('x-customer-token') || '' } }
     )
 
@@ -29,6 +29,7 @@ export async function GET(request) {
     }
 
     const data = await response.json()
+    if (data.order) return NextResponse.json({ order: data.order })
     if (!isEmail) {
       const normalizedOrder = String(orderNumber).replace(/\s/g, '')
       const order = (data.orders || []).find((item) =>
