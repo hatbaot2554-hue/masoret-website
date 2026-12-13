@@ -15,6 +15,7 @@ export default function Header() {
   const [allProducts, setAllProducts] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [categoryTree, setCategoryTree] = useState([])
+  const [extraCategories, setExtraCategories] = useState([])
   const [activeParent, setActiveParent] = useState(null)
   const [submenuPosition, setSubmenuPosition] = useState(null)
   const [isMobile, setIsMobile] = useState(false)
@@ -39,9 +40,19 @@ export default function Header() {
       .then(r => r.json())
       .then(data => {
         const existing = Array.isArray(data) ? data : []
-        setCategoryTree(categoryNodes(existing).map(node => ({ ...node, parent: node.name })))
+        const nodes = categoryNodes(existing).map(node => ({ ...node, parent: node.name }))
+        // הסרגל העליון מציג רק את הקטגוריות של התפריט באתר המקורי (id שמתחיל ב-menu:).
+        const menuNodes = nodes.filter(node => String(node.id || '').startsWith('menu:'))
+        const restNodes = nodes.filter(node => !String(node.id || '').startsWith('menu:'))
+        if (menuNodes.length > 0) {
+          setCategoryTree(menuNodes)
+          setExtraCategories(restNodes)
+        } else {
+          setCategoryTree(nodes)
+          setExtraCategories([])
+        }
       })
-      .catch(() => setCategoryTree([]))
+      .catch(() => { setCategoryTree([]); setExtraCategories([]) })
 
     function checkSize() { setIsMobile(window.innerWidth < 900) }
     checkSize()
@@ -198,6 +209,25 @@ export default function Header() {
                 </div>
               )
             })}
+            {extraCategories.length > 0 && (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                  <a href="/products" style={{ flex: 1, display: 'block', padding: '13px 20px', color: 'var(--gold)', textDecoration: 'none', fontSize: '14px', fontWeight: '700' }}>{t('עוד קטגוריות', 'More categories')}</a>
+                  <button onClick={() => setExpandedMobile(expandedMobile === '__extra__' ? null : '__extra__')}
+                    style={{ background: 'none', border: 'none', color: 'var(--gold)', fontSize: '18px', padding: '13px 16px', cursor: 'pointer' }}>
+                    {expandedMobile === '__extra__' ? '▴' : '▾'}
+                  </button>
+                </div>
+                {expandedMobile === '__extra__' && extraCategories.map(function(child) {
+                  return (
+                    <a key={child.id || child.name} href={categoryHref(child)}
+                      style={{ display: 'block', padding: '10px 36px', color: 'rgba(255,255,255,0.65)', textDecoration: 'none', fontSize: '13px', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                      {translateCategoryName(child.name, lang)}
+                    </a>
+                  )
+                })}
+              </div>
+            )}
             <a href="/track" style={{ display: 'block', padding: '13px 20px', color: 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '15px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>{t('מעקב הזמנה', 'Track order')}</a>
             <a href="/wishlist" style={{ display: 'block', padding: '13px 20px', color: 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '15px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>❤️ {t('מועדפים', 'Wishlist')}</a>
             <a href="/account" style={{ display: 'block', padding: '13px 20px', color: 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '15px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>👤 {t('אזור אישי', 'My account')}</a>
@@ -335,6 +365,31 @@ export default function Header() {
                 ) : null
               )
             })}
+            {extraCategories.length > 0 && (
+              <div style={{ position: 'static', flexShrink: 0 }}
+                onMouseEnter={function(event) { handleMenuEnter('__extra__', event) }}
+                onMouseLeave={handleMenuLeave}>
+                <a href="/products"
+                  style={{ display: 'block', padding: '11px 14px', color: activeParent === '__extra__' ? 'var(--gold)' : 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '13px', fontWeight: '500', borderBottom: activeParent === '__extra__' ? '2px solid var(--gold)' : '2px solid transparent', whiteSpace: 'nowrap' }}>
+                  {t('עוד קטגוריות', 'More categories')} ▾
+                </a>
+                {activeParent === '__extra__' && (
+                  <div style={{ position: 'fixed', top: submenuPosition?.top || 0, left: submenuPosition?.left || 0, background: '#fff', border: '1px solid #EDE6D9', boxShadow: '0 6px 20px rgba(0,0,0,0.15)', zIndex: 9999, minWidth: '240px', maxHeight: '70vh', overflowY: 'auto' }}
+                    onMouseEnter={function() { handleMenuEnter('__extra__') }}
+                    onMouseLeave={handleMenuLeave}>
+                    {extraCategories.map(function(child) {
+                      return React.createElement('a', {
+                        key: child.id || child.name,
+                        href: categoryHref(child),
+                        style: { display: 'block', padding: '10px 18px', color: '#2C2416', textDecoration: 'none', fontSize: '14px', borderBottom: '1px solid #f0ebe0' },
+                        onMouseEnter: function(e) { e.currentTarget.style.background = '#F8F4EE'; e.currentTarget.style.color = '#8B6914' },
+                        onMouseLeave: function(e) { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#2C2416' }
+                      }, translateCategoryName(child.name, lang))
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <button onClick={() => scrollBar(1)}
             style={{ position: 'absolute', right: '4px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(201,168,76,0.3)', border: 'none', color: 'var(--gold)', cursor: 'pointer', zIndex: 10, padding: '4px 8px', fontSize: '14px', borderRadius: '3px' }}>
