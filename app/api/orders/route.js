@@ -94,7 +94,7 @@ export async function POST(request) {
       throw new Error('לא התקבל מזהה הזמנה מהשרת')
     }
 
-    const orderId = saved.our_order_id || generateOrderId(saved.id)
+    const orderId = saved.our_order_id || (saved.order_number ? String(saved.order_number) : generateOrderId(saved.id))
 
     return NextResponse.json({
       success: true,
