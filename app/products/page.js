@@ -1,6 +1,7 @@
 import ProductsBrowserClient from '../components/ProductsBrowserClient'
 import { isCuratedCategory, productMatchesCuratedCategory } from '../lib/curatedCategories'
 import { findSourceCategory, matchesSourceCategory } from '../lib/sourceCategories.mjs'
+import { productMatchesTag } from '../lib/productTags.mjs'
 
 async function getAllProducts() {
   try {
@@ -28,23 +29,25 @@ async function getCategoryTree() {
   }
 }
 
-function buildPageHref(page, category, search, sort) {
+function buildPageHref(page, category, search, sort, tag) {
   let href = '/products?page=' + page
   if (category) href += '&category=' + encodeURIComponent(category)
   if (search) href += '&search=' + encodeURIComponent(search)
+  if (tag) href += '&tag=' + encodeURIComponent(tag)
   if (sort) href += '&sort=' + sort
   return href
 }
 
-function buildSortHref(sort, category, search) {
+function buildSortHref(sort, category, search, tag) {
   let href = '/products?page=1'
   if (category) href += '&category=' + encodeURIComponent(category)
   if (search) href += '&search=' + encodeURIComponent(search)
+  if (tag) href += '&tag=' + encodeURIComponent(tag)
   if (sort) href += '&sort=' + sort
   return href
 }
 
-function Pagination({ page, totalPages, category, search, sort }) {
+function Pagination({ page, totalPages, category, search, sort, tag }) {
   if (totalPages <= 1) return null
 
   const pages = []
@@ -69,7 +72,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
   return (
     <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: '48px' }}>
       {page > 1 ? (
-        <a href={buildPageHref(page - 1, category, search, sort)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>→ הקודם</a>
+        <a href={buildPageHref(page - 1, category, search, sort, tag)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>→ הקודם</a>
       ) : (
         <span style={{ ...btnBase, background: '#F8F4EE', color: '#CCC', borderColor: '#EDE6D9', cursor: 'default' }}>→ הקודם</span>
       )}
@@ -78,7 +81,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
         p === '...' ? (
           <span key={'dots-' + i} style={{ ...btnBase, border: 'none', color: '#6B5C3E', cursor: 'default' }}>•••</span>
         ) : (
-          <a key={p} href={buildPageHref(p, category, search, sort)}
+          <a key={p} href={buildPageHref(p, category, search, sort, tag)}
             style={{ ...btnBase, background: p === page ? '#C9A84C' : '#fff', color: p === page ? '#1A2332' : '#2C2416', borderColor: p === page ? '#C9A84C' : '#EDE6D9', fontWeight: p === page ? '700' : '400' }}>
             {p}
           </a>
@@ -86,7 +89,7 @@ function Pagination({ page, totalPages, category, search, sort }) {
       )}
 
       {page < totalPages ? (
-        <a href={buildPageHref(page + 1, category, search, sort)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>הבא ←</a>
+        <a href={buildPageHref(page + 1, category, search, sort, tag)} style={{ ...btnBase, background: 'transparent', color: '#C9A84C', borderColor: '#C9A84C' }}>הבא ←</a>
       ) : (
         <span style={{ ...btnBase, background: '#F8F4EE', color: '#CCC', borderColor: '#EDE6D9', cursor: 'default' }}>הבא ←</span>
       )}
@@ -147,6 +150,7 @@ export default async function ProductsPage({ searchParams }) {
   const category = searchParams?.category || ''
   const search = searchParams?.search || ''
   const sort = searchParams?.sort || 'popular'
+  const tag = searchParams?.tag || ''
 
   const all = await getAllProducts()
   const categoryTree = await getCategoryTree()
@@ -173,6 +177,10 @@ export default async function ProductsPage({ searchParams }) {
     }
   }
 
+  if (tag) {
+    filtered = filtered.filter(p => productMatchesTag(p, tag))
+  }
+
   if (search) {
     const q = search.toLowerCase()
     filtered = filtered.filter(p =>
@@ -191,9 +199,10 @@ export default async function ProductsPage({ searchParams }) {
   const start = (page - 1) * perPage
   const products = filtered.slice(start, start + perPage)
 
-  const title = sourceCategory?.name || category || 'כל הספרים'
+  const title = tag ? '#' + tag : sourceCategory?.name || category || 'כל הספרים'
   const subtitle = search
     ? 'תוצאות חיפוש עבור "' + search + '" — ' + filtered.length + ' מוצרים'
+    : tag ? 'כל המוצרים עם התגית ' + tag + ' — ' + filtered.length + ' מוצרים'
     : category ? filtered.length + ' ספרים' : 'מבחר של למעלה מ-5,000 ספרי קודש ויהדות'
 
   const currentSortLabel = SORT_OPTIONS.find(o => o.value === sort)?.label || '🏆 פופולריות'
@@ -214,7 +223,7 @@ export default async function ProductsPage({ searchParams }) {
             <span style={{ fontSize: '13px', color: '#6B5C3E', whiteSpace: 'nowrap' }}>מיון לפי:</span>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
               {SORT_OPTIONS.map(opt => (
-                <a key={opt.value} href={buildSortHref(opt.value, category, search)}
+                <a key={opt.value} href={buildSortHref(opt.value, category, search, tag)}
                   style={{
                     padding: '7px 14px', fontSize: '13px', textDecoration: 'none',
                     border: '1.5px solid',
@@ -241,6 +250,7 @@ export default async function ProductsPage({ searchParams }) {
             category={category}
             search={search}
             sort={sort}
+            tag={tag}
           />
         ) : (
           <div style={{ textAlign: 'center', padding: '80px', background: '#F8F4EE', color: '#6B5C3E' }}>
