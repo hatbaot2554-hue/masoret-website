@@ -23,6 +23,8 @@ export default function AccountPage() {
   const [code, setCode] = useState('')
   const [challenge, setChallenge] = useState(false)
   const [identifier, setIdentifier] = useState('')
+  const [mode, setMode] = useState('email')
+  const [orderNumber, setOrderNumber] = useState('')
   const [token, setToken] = useState(null)
   const [orders, setOrders] = useState([])
   const [selectedName, setSelectedName] = useState('')
@@ -54,10 +56,14 @@ export default function AccountPage() {
     setLoading(true)
     setError('')
     try {
+      const byPhone = mode === 'phone'
+      if (byPhone && !orderNumber.trim()) throw new Error('יש להזין מספר הזמנה')
       const res = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: clean, code: challenge ? code : undefined })
+        body: JSON.stringify(byPhone
+          ? { identifier: clean, order: orderNumber.trim() }
+          : { identifier: clean, code: challenge ? code : undefined })
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
@@ -127,19 +133,41 @@ export default function AccountPage() {
       <div style={{ maxWidth: '480px', margin: '80px auto', padding: '0 24px' }}>
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1 style={{ fontFamily: 'serif', fontSize: '32px', fontWeight: '900', marginBottom: '8px' }}>האזור האישי שלך</h1>
-          <p style={{ color: '#6B5C3E' }}>כניסה באמצעות קוד חד־פעמי למייל</p>
+          <p style={{ color: '#6B5C3E' }}>כניסה עם מייל וקוד, או עם מספר טלפון ומספר הזמנה</p>
         </div>
         <div style={{ background: '#fff', border: '1px solid #EDE6D9', padding: '32px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
+            <button type="button" onClick={() => { setMode('email'); setError(''); setChallenge(false) }}
+              style={{ flex: 1, padding: '10px', border: '1px solid ' + (mode === 'email' ? '#C9A84C' : '#EDE6D9'), background: mode === 'email' ? '#C9A84C' : '#fff', color: mode === 'email' ? '#1A2332' : '#6B5C3E', fontWeight: '700', cursor: 'pointer' }}>
+              כניסה עם מייל
+            </button>
+            <button type="button" onClick={() => { setMode('phone'); setError(''); setChallenge(false) }}
+              style={{ flex: 1, padding: '10px', border: '1px solid ' + (mode === 'phone' ? '#C9A84C' : '#EDE6D9'), background: mode === 'phone' ? '#C9A84C' : '#fff', color: mode === 'phone' ? '#1A2332' : '#6B5C3E', fontWeight: '700', cursor: 'pointer' }}>
+              כניסה עם טלפון
+            </button>
+          </div>
           <form onSubmit={handleLogin}>
             <div style={{ marginBottom: '20px' }}>
-              <label style={{ fontSize: '14px', color: '#6B5C3E', display: 'block', marginBottom: '6px', fontWeight: '600' }}>כתובת מייל</label>
-              <input type="email" value={identifier} onChange={e => { setIdentifier(e.target.value); setChallenge(false); setCode('') }} required style={inputStyle} placeholder="your@email.com" />
-              {challenge && <input aria-label="קוד אימות" value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" required style={inputStyle} placeholder="קוד בן שש ספרות שנשלח למייל" />}
+              {mode === 'email' ? (
+                <>
+                  <label style={{ fontSize: '14px', color: '#6B5C3E', display: 'block', marginBottom: '6px', fontWeight: '600' }}>כתובת מייל</label>
+                  <input type="email" value={identifier} onChange={e => { setIdentifier(e.target.value); setChallenge(false); setCode('') }} required style={inputStyle} placeholder="your@email.com" />
+                  {challenge && <input aria-label="קוד אימות" value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" required style={inputStyle} placeholder="קוד בן שש ספרות שנשלח למייל" />}
+                </>
+              ) : (
+                <>
+                  <label style={{ fontSize: '14px', color: '#6B5C3E', display: 'block', marginBottom: '6px', fontWeight: '600' }}>מספר טלפון</label>
+                  <input type="tel" inputMode="tel" value={identifier} onChange={e => setIdentifier(e.target.value)} required style={inputStyle} placeholder="050-0000000" />
+                  <label style={{ fontSize: '14px', color: '#6B5C3E', display: 'block', margin: '14px 0 6px', fontWeight: '600' }}>מספר הזמנה</label>
+                  <input type="text" inputMode="numeric" value={orderNumber} onChange={e => setOrderNumber(e.target.value)} required style={inputStyle} placeholder="מספר ההזמנה מהאתר" />
+                  <p style={{ fontSize: '13px', color: '#6B5C3E', marginTop: '8px' }}>מספר ההזמנה מופיע באישור ההזמנה ובמסך המעקב.</p>
+                </>
+              )}
             </div>
             {error && <p style={{ color: '#e74c3c', fontSize: '14px', marginBottom: '12px' }}>{error}</p>}
             <button type="submit" disabled={loading}
               style={{ width: '100%', padding: '14px', background: '#C9A84C', color: '#1A2332', border: 'none', fontSize: '16px', fontFamily: 'serif', fontWeight: '700', cursor: 'pointer' }}>
-              {loading ? 'נא להמתין...' : challenge ? 'אימות וכניסה' : 'שליחת קוד כניסה'}
+              {loading ? 'נא להמתין...' : mode === 'phone' ? 'כניסה לאזור האישי' : challenge ? 'אימות וכניסה' : 'שליחת קוד כניסה'}
             </button>
           </form>
         </div>
