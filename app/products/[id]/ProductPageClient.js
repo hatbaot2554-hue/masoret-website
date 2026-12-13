@@ -9,6 +9,7 @@ import ReviewsCarousel from '../../components/ReviewsCarousel'
 import RecentlyViewed from '../../components/RecentlyViewed'
 import SeasonalAddons from '../../components/SeasonalAddons'
 import { fileToAttachment } from '../../lib/engravingAttachment.mjs'
+import { productTags, tagHref } from '../../lib/productTags.mjs'
 
 function formatPrice(price) {
   const p = parseFloat(price || 0)
@@ -223,6 +224,7 @@ export default function ProductPageClient({ product }) {
   const [addedToCart, setAddedToCart] = useState(false)
   const [engravingError, setEngravingError] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const productTagList = productTags(product)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [orderStatus, setOrderStatus] = useState(null)
   const [orderError, setOrderError] = useState('')
@@ -589,6 +591,17 @@ export default function ProductPageClient({ product }) {
                 {wished ? '❤️' : '🤍'}
               </button>
             </div>
+
+            {productTagList.length > 0 && (
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                {productTagList.map(tag => (
+                  <a key={tag} href={tagHref(tag)}
+                    style={{ fontSize: '12px', color: '#8B6914', background: '#F8F4EE', border: '1px solid #EDE6D9', borderRadius: '999px', padding: '4px 11px', textDecoration: 'none', fontWeight: '600' }}>
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <StarRating count={5} size={16} />
