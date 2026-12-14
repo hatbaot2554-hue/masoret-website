@@ -1,17 +1,13 @@
 import ReviewsCarousel from './components/ReviewsCarousel'
 import RotatingProductShowcase from './components/RotatingProductShowcase'
 import { categoryNodes, categoryHref } from './lib/sourceCategories.mjs'
+import { fetchCatalog } from './lib/catalogSource'
 
 export const dynamic = 'force-dynamic'
 
 async function getProducts() {
   try {
-    const res = await fetch(
-      'https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/products.json',
-      { next: { revalidate: 600 } }
-    )
-    if (!res.ok) return []
-    const all = await res.json()
+    const all = await fetchCatalog(600)
     const withIndex = all.map((p, i) => ({ ...p, index: i }))
     return withIndex.filter(p => p.in_stock !== false).slice(0, 24)
   } catch {
