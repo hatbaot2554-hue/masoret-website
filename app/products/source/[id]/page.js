@@ -1,12 +1,9 @@
 import { notFound } from 'next/navigation'
 import ProductPageClient from '../../[id]/ProductPageClient'
-import { findSourceProduct } from '../../../lib/productIdentity.mjs'
-import { fetchCatalog } from '../../../lib/catalogSource'
+import { fetchProduct } from '../../../lib/catalogSource'
 
 export default async function SourceProductPage({ params }) {
-  const products = await fetchCatalog(600)
-  if (!products.length) throw new Error('Catalog unavailable')
-  const product = findSourceProduct(products, params.id)
+  const product = await fetchProduct(params.id, 600)
   if (!product) notFound()
   return <ProductPageClient product={product} />
 }
