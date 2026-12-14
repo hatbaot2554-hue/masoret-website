@@ -101,11 +101,12 @@ async function synchronizationCheck() {
 
 function openAiCheck() {
   const hasKey = configured('OPENAI_API_KEY')
+  const geminiAvailable = configured('GEMINI_API_KEY')
   return check(
     'OPENAI_API_KEY',
     'OpenAI לשירות AI',
     'אתר הלקוחות',
-    hasKey ? 'ok' : 'missing',
+    hasKey ? 'ok' : (geminiAvailable ? 'warning' : 'missing'),
     hasKey
       ? `מפתח OpenAI מוגדר. מודל שירות: ${process.env.OPENAI_SERVICE_MODEL || process.env.OPENAI_MODEL || 'ברירת מחדל'}. מודל ייעוץ: ${process.env.OPENAI_ADVISOR_MODEL || process.env.OPENAI_MODEL || 'ברירת מחדל'}.`
       : 'לא נמצא מפתח OpenAI באתר הלקוחות.'
