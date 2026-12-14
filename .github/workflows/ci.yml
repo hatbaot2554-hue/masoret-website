@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # בדיקות מקומיות בלבד. בדיקות Playwright והאתר החי לא רצות כאן.
+      - name: Verify scripts
+        run: |
+          set -e
+          for file in \
+            scripts/verify-chat.cjs \
+            scripts/verify-chat-links.mjs \
+            scripts/verify-order-api.mjs \
+            scripts/verify-order-pricing.mjs \
+            scripts/verify-product-identity.mjs \
+            scripts/verify-shipping-security.mjs \
+            scripts/verify-source-categories.mjs \
+            scripts/verify-attachment-security.mjs \
+            scripts/verify-engraving-attachment.mjs; do
+            echo "== $file"
+            node "$file"
+          done
