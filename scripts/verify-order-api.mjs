@@ -14,7 +14,7 @@ const context = vm.createContext({
   process: { env: { DASHBOARD_ORDERS_API_SECRET: 'test-only' } },
   NextResponse: { json: (data, init = {}) => ({ data, status: init.status || 200 }) },
   async fetch(url, options) {
-    if (url.includes('raw.githubusercontent.com')) return { ok: !catalogUnavailable, json: async () => catalog };
+    if (url.includes('/api/products?ids=')) return { ok: !catalogUnavailable, json: async () => catalog };
     assert.equal(url, 'https://masoret-dashboard.vercel.app/api/orders');
     stored = JSON.parse(options.body);
     return { ok: true, json: async () => ({ id: 12345 }) };
