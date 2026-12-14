@@ -4,7 +4,7 @@ import { useCart } from './CartContext'
 import { useRouter } from 'next/navigation'
 import { productHref } from '../lib/productIdentity.mjs'
 import { LanguageToggle, useLanguage } from './LanguageRuntime'
-import { translateCategoryName, translateProductName, translateText } from '../lib/i18n'
+import { translateCategoryName, translateProductName } from '../lib/i18n'
 import { categoryNodes, categoryHref, flattenCategories } from '../lib/sourceCategories.mjs'
 
 export default function Header() {
@@ -12,7 +12,6 @@ export default function Header() {
   const { lang, t } = useLanguage()
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
-  const [allProducts, setAllProducts] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [categoryTree, setCategoryTree] = useState([])
   const [extraCategories, setExtraCategories] = useState([])
@@ -31,11 +30,6 @@ export default function Header() {
   const scrollDir = useRef(1)
 
   useEffect(() => {
-    fetch('/api/products?mode=catalog', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(data => setAllProducts(data.map((p, i) => ({ ...p, index: i }))))
-      .catch(() => {})
-
     fetch('https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/categories.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
@@ -84,17 +78,18 @@ export default function Header() {
 
   useEffect(() => {
     if (!search.trim() || search.length < 2) { setSuggestions([]); setShowSuggestions(false); return }
-    const q = search.toLowerCase()
-    const results = allProducts.filter(p =>
-      p.name?.toLowerCase().includes(q) ||
-      translateProductName(p, 'en').toLowerCase().includes(q) ||
-      p.sku?.toLowerCase().includes(q) ||
-      p.description?.toLowerCase().includes(q) ||
-      translateText(p.description || '', 'en').toLowerCase().includes(q)
-    ).slice(0, 8)
-    setSuggestions(results)
-    setShowSuggestions(true)
-  }, [search, allProducts])
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      fetch('/api/search?q=' + encodeURIComponent(search), { signal: controller.signal })
+        .then((response) => (response.ok ? response.json() : []))
+        .then((data) => {
+          setSuggestions(Array.isArray(data) ? data : [])
+          setShowSuggestions(true)
+        })
+        .catch(() => {})
+    }, 250)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [search])
 
   function highlight(text, query) {
     if (!text || !query) return text
