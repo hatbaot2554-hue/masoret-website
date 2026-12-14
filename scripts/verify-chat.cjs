@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('app/api/ai-chat/route.js', 'utf8').replace(/^import [^\n]*\n/gm, '').replace('export async function POST', 'async function POST');
+// מסירים BOM לפני שמסירים את שורות ה-import.
+const source = fs.readFileSync('app/api/ai-chat/route.js', 'utf8').replace(/^\uFEFF/, '').replace(/^import [^\n]*\n/gm, '').replace('export async function POST', 'async function POST');
 const products = [
   {name:'סידור אישי',price:40,in_stock:true},
   {name:'סידור ישן',price:40,in_stock:true,needs_revalidation:true},
