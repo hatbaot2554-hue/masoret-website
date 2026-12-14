@@ -108,7 +108,6 @@ function Pagination({ page, totalPages, category, search, sort, tag }) {
 }
 
 export default function ProductsBrowserClient({
-  products,
   pageProducts,
   page,
   totalPages,
@@ -119,14 +118,15 @@ export default function ProductsBrowserClient({
 }) {
   const { lang, t } = useLanguage()
   const [liveSearch, setLiveSearch] = useState('')
-  const initialProducts = pageProducts && pageProducts.length ? pageProducts : products
+  const initialProducts = Array.isArray(pageProducts) ? pageProducts : []
+  // The search filters only the products already on this page, so the browser
+  // never receives the full catalog.
   const liveProducts = useMemo(
-    () => products.filter((product) => matchesProduct(product, liveSearch)),
-    [products, liveSearch]
+    () => initialProducts.filter((product) => matchesProduct(product, liveSearch)),
+    [initialProducts, liveSearch]
   )
   const showingLive = liveSearch.trim().length > 0
-  const visibleLiveProducts = liveProducts.slice(0, 50)
-  const activeProducts = showingLive ? visibleLiveProducts : initialProducts
+  const activeProducts = showingLive ? liveProducts : initialProducts
 
   return (
     <div>
@@ -141,9 +141,14 @@ export default function ProductsBrowserClient({
           />
         </label>
         {showingLive && (
-          <span className="inline-product-search-count">
-            {liveProducts.length} {t('מוצרים נמצאו', 'products found')}
-          </span>
+          <>
+            <span className="inline-product-search-count">
+              {liveProducts.length} {t('מוצרים נמצאו', 'products found')}
+            </span>
+            <a className="inline-product-search-all" href={'/products?search=' + encodeURIComponent(liveSearch)}>
+              {t('חפש בכל הקטלוג', 'Search the full catalog')}
+            </a>
+          </>
         )}
       </div>
 
