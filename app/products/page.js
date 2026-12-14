@@ -2,18 +2,10 @@ import ProductsBrowserClient from '../components/ProductsBrowserClient'
 import { isCuratedCategory, productMatchesCuratedCategory } from '../lib/curatedCategories'
 import { findSourceCategory, matchesSourceCategory } from '../lib/sourceCategories.mjs'
 import { productMatchesTag } from '../lib/productTags.mjs'
+import { fetchCatalog } from '../lib/catalogSource'
 
 async function getAllProducts() {
-  try {
-    const res = await fetch(
-      'https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/products.json',
-      { next: { revalidate: 600 } }
-    )
-    if (!res.ok) return []
-    return await res.json()
-  } catch {
-    return []
-  }
+  return fetchCatalog(600)
 }
 
 async function getCategoryTree() {
