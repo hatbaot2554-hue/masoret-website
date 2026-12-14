@@ -34,11 +34,17 @@ export async function POST(request) {
     }
     const shippingAddress = body.altAddress || { firstName, lastName, address, city, phone };
     if (!shippingAddress.address || !shippingAddress.city || !shippingAddress.phone) return NextResponse.json({ error: 'יש להשלים כתובת משלוח' }, { status: 400 });
-    const catalogResponse = await fetch('https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/products.json', {
-      cache: 'no-store', signal: AbortSignal.timeout(15000),
-    });
-    if (!catalogResponse.ok) throw new Error('Catalog unavailable');
-    const priced = priceOrderItems(items, await catalogResponse.json());
+    const productIds = [...new Set(items.map((item) => String(item?.sourceProductId || '')).filter(Boolean))]
+    if (!productIds.length) throw new Error('Catalog unavailable')
+    const catalogResponse = await fetch(
+      `${DASHBOARD_URL}/api/products?ids=${encodeURIComponent(productIds.join(','))}`,
+      { cache: 'no-store', signal: AbortSignal.timeout(15000) }
+    )
+    if (!catalogResponse.ok) throw new Error('Catalog unavailable')
+    const catalogData = await catalogResponse.json()
+    const catalog = Array.isArray(catalogData) ? catalogData : catalogData.products || []
+    if (!catalog.length) throw new Error('Catalog unavailable')
+    const priced = priceOrderItems(items, catalog);
     try {
       let attachmentBytes = 0;
       for (const item of priced.items) {
