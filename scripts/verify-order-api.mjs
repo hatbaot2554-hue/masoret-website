@@ -20,7 +20,9 @@ const context = vm.createContext({
     return { ok: true, json: async () => ({ id: 12345 }) };
   },
 });
+// מסירים BOM לפני שמסירים את שורות ה-import.
 const source = fs.readFileSync('app/api/orders/route.js', 'utf8')
+  .replace(/^\uFEFF/, '')
   .replace(/\r\n/g, '\n')
   .replace(/^import .*\n/gm, '').replace(/export async function /g, 'async function ');
 vm.runInContext(source, context);
