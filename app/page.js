@@ -8,7 +8,7 @@ async function getProducts() {
   try {
     const res = await fetch(
       'https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/products.json',
-      { cache: 'no-store' }
+      { next: { revalidate: 600 } }
     )
     if (!res.ok) return []
     const all = await res.json()
@@ -37,7 +37,7 @@ const whyItems = [
 
 export default async function HomePage() {
   const products = await getProducts()
-  const categoryCards = await fetch('https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/categories.json', { cache: 'no-store' })
+  const categoryCards = await fetch('https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/categories.json', { next: { revalidate: 600 } })
     .then(response => response.ok ? response.json() : [])
     .then(categoryNodes).catch(() => [])
 
