@@ -2,7 +2,7 @@
 import { productHref } from '../../lib/productIdentity.mjs'
 import { checkoutGuard } from '../../lib/checkoutGuard.mjs'
 
-const PRODUCTS_URL = 'https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/main/products.json'
+const PRODUCTS_URL = 'https://masoret-dashboard.vercel.app/api/products?mode=catalog'
 const DASHBOARD_URL = 'https://masoret-dashboard.vercel.app'
 const SITE_URL = 'https://masoret-website.vercel.app'
 const OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses'
