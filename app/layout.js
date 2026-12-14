@@ -73,7 +73,7 @@ export default async function RootLayout({ children }) {
                   </section>
                   <section>
                     <h3 data-i18n-he="אמצעי תשלום" data-i18n-en="Payment options">אמצעי תשלום</h3>
-                    <p data-i18n-he="עד 6 תשלומים ללא ריבית" data-i18n-en="Up to 6 interest-free payments">עד 6 תשלומים ללא ריבית</p>
+                    <p data-i18n-he="בקשת הזמנה ללא חיוב" data-i18n-en="Order request without charge">בקשת הזמנה ללא חיוב</p>
                     <p data-i18n-he="תשלום מאובטח" data-i18n-en="Secure payment">תשלום מאובטח</p>
                     <p data-i18n-he="איסוף עצמי זמין" data-i18n-en="Pickup available">איסוף עצמי זמין</p>
                   </section>
