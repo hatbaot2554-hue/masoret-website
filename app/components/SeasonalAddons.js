@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import ProductCard from './ProductCard'
 
-const PRODUCT_SOURCE = 'https://raw.githubusercontent.com/hatbaot2554-hue/masoret-automation/refs/heads/main/products.json'
+const PRODUCT_SOURCE = '/api/products?mode=catalog'
 
 function normalize(value) {
   return String(value || '').toLowerCase()
