@@ -13,7 +13,7 @@ export async function GET(request) {
   const category = searchParams.get('category') || ''
 
   try {
-    const res = await fetch(CATALOG_URL, { cache: 'no-store' })
+    const res = await fetch(CATALOG_URL, { next: { revalidate: 300 } })
     if (!res.ok) {
       return NextResponse.json({ error: 'שגיאה בשליפת מוצרים' }, { status: 502 })
     }
