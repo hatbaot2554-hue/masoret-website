@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import ProductCard from './ProductCard'
 
-const PRODUCT_SOURCE = '/api/products?mode=catalog'
-
 function normalize(value) {
   return String(value || '').toLowerCase()
 }
@@ -91,24 +89,17 @@ export default function SeasonalAddons({ currentIndex }) {
   const season = useMemo(() => currentSeason(), [])
 
   useEffect(() => {
-    fetch(PRODUCT_SOURCE, { cache: 'no-store' })
+    const params = new URLSearchParams({
+      keywords: season.keywords.join(','),
+      exclude: String(currentIndex ?? -1),
+    })
+    fetch('/api/seasonal?' + params.toString(), { cache: 'no-store' })
       .then((response) => response.ok ? response.json() : [])
-      .then((data) => {
-        const withIndex = Array.isArray(data) ? data.map((product, index) => ({ ...product, index })) : []
-        setProducts(withIndex)
-      })
+      .then((data) => setProducts(Array.isArray(data) ? data : []))
       .catch(() => setProducts([]))
-  }, [])
+  }, [currentIndex, season.keywords])
 
-  const suggestions = useMemo(() => {
-    return products
-      .filter((product) => product.in_stock !== false && product.index !== currentIndex)
-      .map((product) => ({ product, score: scoreProduct(product, season.keywords) }))
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score || a.product.index - b.product.index)
-      .slice(0, 4)
-      .map((item) => item.product)
-  }, [currentIndex, products, season.keywords])
+  const suggestions = useMemo(() => products.slice(0, 4), [products])
 
   if (suggestions.length === 0) return null
 
