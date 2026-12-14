@@ -125,6 +125,7 @@ export async function GET(request) {
           cache: 'no-store',
           headers: {
             'x-customer-token': request.headers.get('x-customer-token') || '',
+            ...(process.env.DASHBOARD_ORDERS_API_SECRET ? { 'x-dashboard-orders-secret': process.env.DASHBOARD_ORDERS_API_SECRET } : {}),
           },
         }
       );
