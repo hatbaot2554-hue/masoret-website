@@ -1,5 +1,6 @@
 'use client'
 import { useWishlist } from '../components/WishlistContext'
+import SmartImage from '../components/SmartImage'
 import { useCart } from '../components/CartContext'
 import { useState } from 'react'
 import { productHref } from '../lib/productIdentity.mjs'
@@ -60,7 +61,7 @@ export default function WishlistPage() {
                 <a href={productHref(product)} style={{ textDecoration: 'none', color: 'inherit' }}>
                   <div style={{ aspectRatio: '3/4', overflow: 'hidden', background: '#EDE6D9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {product.image
-                      ? <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ? <SmartImage src={product.image} alt={product.name} width={256} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       : <span style={{ fontSize: '48px' }}>📖</span>}
                   </div>
                   <div style={{ padding: '16px' }}>
