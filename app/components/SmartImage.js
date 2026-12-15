@@ -7,6 +7,8 @@ export default function SmartImage({
   src,
   alt = '',
   width = 384,
+  widths,
+  sizes,
   quality = 72,
   loading = 'lazy',
   style,
@@ -17,10 +19,15 @@ export default function SmartImage({
   const [failed, setFailed] = useState(false)
   const small = previewImageUrl(src, width, quality)
   const finalSrc = failed || !small ? src : small
+  const srcSet = !failed && widths && widths.length > 1
+    ? widths.map((w) => previewImageUrl(src, w, quality) + ' ' + w + 'w').join(', ')
+    : undefined
   return (
     <img
       {...rest}
       src={finalSrc}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       alt={alt}
       style={style}
       className={className}
