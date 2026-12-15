@@ -552,7 +552,7 @@ export default function ProductPageClient({ product }) {
               onClick={() => setLightboxOpen(true)}>
               {!inStock && <div style={{ position: 'absolute', top: '16px', right: '16px', background: '#c0392b', color: '#fff', padding: '6px 14px', fontSize: '13px', fontWeight: '700', zIndex: 2 }}>חסר במלאי</div>}
               {activeImg
-                ? <SmartImage src={activeImg} alt={displayName} width={750} style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', display: 'block' }} />
+                ? <SmartImage src={activeImg} alt={displayName} width={750} widths={[750, 1080]} sizes="(max-width: 900px) 90vw, 560px" style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', display: 'block' }} />
                 : <div style={{ aspectRatio: '3/4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '64px' }}>📖</div>}
             </div>
             {product.images && product.images.length > 1 && (
