@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { productHref } from '../lib/productIdentity.mjs'
+import SmartImage from './SmartImage'
 
 function formatPrice(price) {
   const p = parseFloat(price || 0)
@@ -30,7 +31,7 @@ export default function RecentlyViewed({ currentIndex }) {
           <a key={i} href={productHref(item)} style={{ textDecoration: 'none', color: 'inherit', flexShrink: 0, width: '140px' }}>
             <div style={{ background: '#EDE6D9', width: '140px', height: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: '8px', borderRadius: '4px' }}>
               {item.image
-                ? <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ? <SmartImage src={item.image} alt={item.name} width={256} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 : <span style={{ fontSize: '40px' }}>📖</span>}
             </div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: '#2C2416', lineHeight: 1.4, marginBottom: '4px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
