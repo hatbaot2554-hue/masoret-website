@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react'
+import SmartImage from './SmartImage'
 import { useCart } from './CartContext'
 import { useRouter } from 'next/navigation'
 import { productHref } from '../lib/productIdentity.mjs'
@@ -265,7 +266,7 @@ export default function Header() {
                   onMouseEnter={e => { e.currentTarget.style.background = '#F8F4EE' }}
                   onMouseLeave={e => { e.currentTarget.style.background = '#fff' }}>
                   <div style={{ width: '44px', height: '44px', flexShrink: 0, background: '#EDE6D9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {product.image ? <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '20px' }}>📖</span>}
+                    {product.image ? <SmartImage src={product.image} alt={product.name} width={96} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '20px' }}>📖</span>}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '14px', fontWeight: '600', color: '#2C2416', lineHeight: 1.3, direction: lang === 'en' ? 'ltr' : 'rtl' }}>{highlight(translateProductName(product, lang), search)}</div>
