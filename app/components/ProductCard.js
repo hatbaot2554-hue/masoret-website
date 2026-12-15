@@ -6,6 +6,7 @@ import { useLanguage } from './LanguageRuntime'
 import { translateProductName } from '../lib/i18n'
 import { productHref } from '../lib/productIdentity.mjs'
 import { productTags, tagHref } from '../lib/productTags.mjs'
+import SmartImage from './SmartImage'
 
 function formatPrice(price) {
   const p = parseFloat(price || 0)
@@ -128,7 +129,7 @@ export default function ProductCard({ product, index }) {
 
         <div style={{ aspectRatio: '3/4', overflow: 'hidden', background: 'var(--color-cream-150)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
           {image
-            ? <img src={image} alt={displayName} style={{ width: '100%', height: '100%', objectFit: 'contain' }} loading="lazy" />
+            ? <SmartImage src={image} alt={displayName} width={384} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             : <span style={{ fontSize: '48px' }}>📖</span>}
         </div>
 
