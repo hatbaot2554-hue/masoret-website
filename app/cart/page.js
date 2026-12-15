@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import SmartImage from '../components/SmartImage'
 import { useCart } from '../components/CartContext'
 import { productHref } from '../lib/productIdentity.mjs'
 import { loadCustomerDetails, saveCustomerDetails } from '../lib/customerDetails'
@@ -278,7 +279,7 @@ export default function CartPage() {
             {items.map(item => (
               <div key={item.key} style={{ display: 'grid', gridTemplateColumns: '80px 1fr auto', gap: '16px', padding: '20px 0', borderBottom: '1px solid #EDE6D9', alignItems: 'center' }}>
                 <div style={{ background: '#EDE6D9', width: '80px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  {item.image ? <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '6px' }} /> : <span style={{ fontSize: '32px' }}>📖</span>}
+                  {item.image ? <SmartImage src={item.image} alt={item.name} width={128} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '6px' }} /> : <span style={{ fontSize: '32px' }}>📖</span>}
                 </div>
                 <div>
                   <a href={productHref(item)} style={{ textDecoration: 'none', color: '#2C2416', fontWeight: '600', fontSize: '15px' }}>{item.name}</a>
