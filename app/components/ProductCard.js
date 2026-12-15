@@ -129,7 +129,7 @@ export default function ProductCard({ product, index }) {
 
         <div style={{ aspectRatio: '3/4', overflow: 'hidden', background: 'var(--color-cream-150)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
           {image
-            ? <SmartImage src={image} alt={displayName} width={384} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            ? <SmartImage src={image} alt={displayName} width={384} widths={[384, 640]} sizes="(max-width: 640px) 45vw, 280px" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             : <span style={{ fontSize: '48px' }}>📖</span>}
         </div>
 
