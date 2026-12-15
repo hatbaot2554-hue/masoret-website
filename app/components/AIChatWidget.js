@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import SmartImage from './SmartImage'
 import { useLanguage } from './LanguageRuntime'
 import { translateProductName } from '../lib/i18n'
 import { messageParts } from '../lib/chatText.mjs'
@@ -211,7 +212,7 @@ export default function AIChatWidget() {
                         rel="noopener noreferrer"
                         style={{ display: 'flex', gap: '10px', alignItems: 'center', color: 'inherit', textDecoration: 'none', border: '1px solid #EDE6D9', background: '#fff', padding: '8px' }}
                       >
-                        {product.image && <img src={product.image} alt={isEnglish ? translateProductName(product, 'en') : (product.name || 'מוצר')} style={{ width: '54px', height: '54px', objectFit: 'cover', flexShrink: 0 }} />}
+                        {product.image && <SmartImage src={product.image} width={96} alt={isEnglish ? translateProductName(product, 'en') : (product.name || 'מוצר')} style={{ width: '54px', height: '54px', objectFit: 'cover', flexShrink: 0 }} />}
                         <span style={{ display: 'grid', gap: '3px' }}>
                           <strong style={{ fontSize: '13px' }}>{isEnglish ? translateProductName(product, 'en') : product.name}</strong>
                           {product.sku && <small style={{ color: '#6B5C3E' }}>{isEnglish ? 'SKU' : 'מק״ט'}: {product.sku}</small>}
