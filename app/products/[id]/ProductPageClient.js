@@ -6,6 +6,8 @@ import { useLanguage } from '../../components/LanguageRuntime'
 import { translateCategoryName, translateProductField, translateProductName, translateText } from '../../lib/i18n'
 import { loadCustomerDetails, saveCustomerDetails } from '../../lib/customerDetails'
 import ReviewsCarousel from '../../components/ReviewsCarousel'
+import SmartImage from '../../components/SmartImage'
+import { fullImageUrl } from '../../lib/productImages.mjs'
 import RecentlyViewed from '../../components/RecentlyViewed'
 import SeasonalAddons from '../../components/SeasonalAddons'
 import { fileToAttachment } from '../../lib/engravingAttachment.mjs'
@@ -527,7 +529,7 @@ export default function ProductPageClient({ product }) {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.92)', zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
           <button onClick={() => setLightboxOpen(false)}
             style={{ position: 'absolute', top: '20px', left: '20px', background: 'none', border: 'none', color: '#fff', fontSize: '32px', cursor: 'pointer' }}>✕</button>
-          <img src={activeImg} alt={displayName} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain' }} onClick={e => e.stopPropagation()} />
+          <img src={fullImageUrl(activeImg)} alt={displayName} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain' }} loading="eager" onClick={e => e.stopPropagation()} />
         </div>
       )}
 
@@ -550,13 +552,13 @@ export default function ProductPageClient({ product }) {
               onClick={() => setLightboxOpen(true)}>
               {!inStock && <div style={{ position: 'absolute', top: '16px', right: '16px', background: '#c0392b', color: '#fff', padding: '6px 14px', fontSize: '13px', fontWeight: '700', zIndex: 2 }}>חסר במלאי</div>}
               {activeImg
-                ? <img src={activeImg} alt={displayName} style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', display: 'block' }} />
+                ? <SmartImage src={activeImg} alt={displayName} width={750} style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', display: 'block' }} />
                 : <div style={{ aspectRatio: '3/4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '64px' }}>📖</div>}
             </div>
             {product.images && product.images.length > 1 && (
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {product.images.map((img, i) => (
-                  <img key={i} src={img} alt={`${displayName} ${i + 1}`} onClick={() => setActiveImg(img)}
+                  <SmartImage key={i} src={img} width={128} alt={`${displayName} ${i + 1}`} onClick={() => setActiveImg(img)}
                     style={{ width: '64px', height: '64px', objectFit: 'cover', cursor: 'pointer', border: `2px solid ${activeImg === img ? '#8B6914' : '#EDE6D9'}`, opacity: activeImg === img ? 1 : 0.7 }} />
                 ))}
               </div>
